@@ -1,0 +1,3 @@
+# ModPagespeed rewrites this page's HTML and serves an empty body
+# (HTTP 200 with Content-Length: 0). Disable it for this app.
+ModPagespeed off
