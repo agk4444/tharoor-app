@@ -50,6 +50,12 @@
   .word-plate .pron{margin:0 0 12px;font-size:16px;color:#d8cba6}
   .word-plate .meaning{margin:0 0 12px;font-size:18px;line-height:1.6}
   .word-plate blockquote{margin:0 0 16px;padding-left:16px;border-left:3px solid var(--gold);font-style:italic;color:#e6dcc2}
+  .word-plate blockquote.collapsed{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .example-toggle{border:0;background:none;color:var(--gold);font:inherit;font-size:14.5px;cursor:pointer;padding:0;margin:-8px 0 16px;text-decoration:underline;text-align:left}
+  @media (max-width:600px){
+    .page{padding:28px 16px 48px}
+    .word-plate{padding:20px 18px}
+  }
   .word-plate .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .word-plate .status{font-size:13.5px;color:#b7ab8d;margin:10px 0 0;min-height:1.2em}
   .btn-light{border:1px solid var(--gold);background:transparent;color:#f2ead8;border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -140,7 +146,8 @@
       <p class="word" id="wordWord">&nbsp;</p>
       <p class="pron" id="wordPron">&nbsp;</p>
       <p class="meaning" id="wordMeaning">Summoning today&rsquo;s word&hellip;</p>
-      <blockquote id="wordExample"></blockquote>
+      <blockquote id="wordExample" class="collapsed"></blockquote>
+      <button class="example-toggle" id="exampleToggle" type="button">See it in a sentence</button>
       <div class="row">
         <button class="btn-light" id="wordCopy" type="button" disabled>Copy word</button>
         <button class="btn-light" id="anotherWord" type="button" disabled>Another word</button>
@@ -285,6 +292,8 @@
     document.getElementById('wordPron').textContent='/'+w.pronunciation+'/ · '+w.partOfSpeech;
     document.getElementById('wordMeaning').textContent=w.meaning;
     document.getElementById('wordExample').textContent='\u201C'+w.example+'\u201D';
+    document.getElementById('wordExample').classList.add('collapsed');
+    document.getElementById('exampleToggle').textContent='See it in a sentence';
     document.getElementById('wordCopy').disabled=false;
     document.getElementById('anotherWord').disabled=false;
   }
@@ -298,6 +307,11 @@
   document.getElementById('wordCopy').addEventListener('click', function(){
     if(!currentWord) return;
     copyText(currentWord.word+' (/'+currentWord.pronunciation+'/, '+currentWord.partOfSpeech+') — '+currentWord.meaning+'\n"'+currentWord.example+'"', this);
+  });
+  document.getElementById('exampleToggle').addEventListener('click', function(){
+    var ex=document.getElementById('wordExample');
+    var collapsed=ex.classList.toggle('collapsed');
+    this.textContent = collapsed ? 'See it in a sentence' : 'Hide the example';
   });
   function anotherWord(){
     var btn=document.getElementById('anotherWord');
