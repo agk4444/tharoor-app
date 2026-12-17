@@ -55,8 +55,10 @@
   @media (max-width:600px){
     .page{padding:28px 16px 48px}
     .word-plate{padding:20px 18px}
+    .tabs button{font-size:15px;padding:10px 4px}
   }
   .word-plate .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .card .word-plate{margin:10px 0 0;box-shadow:none}
   .word-plate .status{font-size:13.5px;color:#b7ab8d;margin:10px 0 0;min-height:1.2em}
   .btn-light{border:1px solid var(--gold);background:transparent;color:#f2ead8;border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .btn-light:hover{background:rgba(201,162,39,.15)}
@@ -139,34 +141,13 @@
     <p class="subtitle">Questions, and plain prose in need of elevation, answered in the manner of the great parliamentarian of words.</p>
   </header>
 
-  <section class="word-plate" id="wordPlate" aria-live="polite">
-    <div id="wordBody">
-      <p class="label">Word of the Day</p>
-      <p class="date" id="wordDate">&nbsp;</p>
-      <p class="word" id="wordWord">&nbsp;</p>
-      <p class="pron" id="wordPron">&nbsp;</p>
-      <p class="meaning" id="wordMeaning">Summoning today&rsquo;s word&hellip;</p>
-      <blockquote id="wordExample" class="collapsed"></blockquote>
-      <button class="example-toggle" id="exampleToggle" type="button">See it in a sentence</button>
-      <div class="row">
-        <button class="btn-light" id="wordCopy" type="button" disabled>Copy word</button>
-        <button class="btn-light" id="anotherWord" type="button" disabled>Another word</button>
-      </div>
-      <p class="status" id="wordStatus"></p>
-    </div>
-    <div id="wordShut" class="word-shut" style="display:none">
-      <p class="label">Word of the Day</p>
-      <p>The dictionary is momentarily shut. Try summoning today&rsquo;s word again.</p>
-      <button class="btn-light" id="summonWord" type="button">Summon today&rsquo;s word</button>
-      <p class="status" id="wordStatus2"></p>
-    </div>
-  </section>
-
   <div class="card">
     <div class="tabs" id="tabs">
       <button type="button" data-mode="ask" class="on">Ask Tharoor</button>
       <button type="button" data-mode="tharoorify">Tharoorify</button>
+      <button type="button" data-mode="word">Word of the Day</button>
     </div>
+    <div id="composerPanel">
     <p class="tagline" id="tagline">Pose any question, and receive a disquisition in reply.</p>
     <textarea id="input" rows="3" maxlength="1000" placeholder="e.g. Why does India argue about everything, all at once?"></textarea>
     <p class="counter" id="counter">0 / 1000</p>
@@ -175,6 +156,29 @@
     <p class="notice" id="notice"></p>
     <p class="composing" id="composing"><span id="composingLine">Consulting the lexicon</span><span class="dots"></span></p>
     <p class="fineprint">Free service — the answer is composed server-side. Up to 20 generations per hour from one address.</p>
+    </div>
+    <section class="word-plate" id="wordPlate" aria-live="polite" style="display:none">
+      <div id="wordBody">
+        <p class="label">Word of the Day</p>
+        <p class="date" id="wordDate">&nbsp;</p>
+        <p class="word" id="wordWord">&nbsp;</p>
+        <p class="pron" id="wordPron">&nbsp;</p>
+        <p class="meaning" id="wordMeaning">Summoning today&rsquo;s word&hellip;</p>
+        <blockquote id="wordExample" class="collapsed"></blockquote>
+        <button class="example-toggle" id="exampleToggle" type="button">See it in a sentence</button>
+        <div class="row">
+          <button class="btn-light" id="wordCopy" type="button" disabled>Copy word</button>
+          <button class="btn-light" id="anotherWord" type="button" disabled>Another word</button>
+        </div>
+        <p class="status" id="wordStatus"></p>
+      </div>
+      <div id="wordShut" class="word-shut" style="display:none">
+        <p class="label">Word of the Day</p>
+        <p>The dictionary is momentarily shut. Try summoning today&rsquo;s word again.</p>
+        <button class="btn-light" id="summonWord" type="button">Summon today&rsquo;s word</button>
+        <p class="status" id="wordStatus2"></p>
+      </div>
+    </section>
   </div>
 
   <div class="card latest" id="latest">
@@ -398,6 +402,11 @@
     document.querySelectorAll('#tabs button').forEach(function(b){
       b.classList.toggle('on', b.dataset.mode===m);
     });
+    var isWord=(m==='word');
+    document.getElementById('composerPanel').style.display=isWord?'none':'';
+    document.getElementById('wordPlate').style.display=isWord?'':'none';
+    latest.classList.remove('show'); latestOutput='';
+    if(isWord) return;
     document.getElementById('tagline').textContent=TAGLINE[m];
     input.placeholder=PLACEHOLDER[m];
     input.maxLength=MAX[m];
@@ -405,7 +414,6 @@
     go.textContent=SUBMIT[m];
     document.getElementById('latestAgain').textContent = m==='ask' ? 'Ask another' : 'Tharoorify it further';
     input.value=''; updateCounter(); hideNotice();
-    latest.classList.remove('show'); latestOutput='';
     renderChips();
   }
   document.getElementById('tabs').addEventListener('click', function(e){
