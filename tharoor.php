@@ -572,7 +572,11 @@ function store_exchange($mode, $input, $output)
         'created_at' => (int) round(microtime(true) * 1000),
     );
     $rows[] = $row;
-    write_json_file(EXCHANGES_FILE, $rows);
+    // A failed write must not look like a success: the caller treats a
+    // null return as a save failure instead of showing a phantom exchange.
+    if (!write_json_file(EXCHANGES_FILE, $rows)) {
+        return null;
+    }
     return $row;
 }
 
@@ -680,6 +684,10 @@ if ($action === 'askQuestion' || $action === 'tharoorify') {
         fail(502, 'The muse was uncharacteristically speechless (failed after 3 attempts). Please try again.');
     }
     $row = store_exchange($is_ask ? 'ask' : 'tharoorify', $text, $output);
+    if ($row === null) {
+        log_error($action, 'exchange save failed — data directory not writable');
+        fail(500, 'The answer was generated but could not be saved — the server data directory is not writable.');
+    }
     echo json_encode(array('output' => $output, 'exchange' => exchange_for_client($row)));
     exit;
 }
@@ -693,13 +701,19 @@ if ($action === 'deleteExchange') {
     if (count($kept) === count($rows)) {
         fail(404, 'That exchange is not in the archive.');
     }
-    write_json_file(EXCHANGES_FILE, $kept);
+    if (!write_json_file(EXCHANGES_FILE, $kept)) {
+        log_error('deleteExchange', 'exchanges save failed — data directory not writable');
+        fail(500, 'Could not save the archive — the server data directory is not writable.');
+    }
     echo json_encode(array('ok' => true));
     exit;
 }
 
 if ($action === 'clearHistory') {
-    write_json_file(EXCHANGES_FILE, array());
+    if (!write_json_file(EXCHANGES_FILE, array())) {
+        log_error('clearHistory', 'exchanges save failed — data directory not writable');
+        fail(500, 'Could not save the archive — the server data directory is not writable.');
+    }
     echo json_encode(array('ok' => true));
     exit;
 }
