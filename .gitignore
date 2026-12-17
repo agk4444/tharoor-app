@@ -1,0 +1,8 @@
+# Live runtime data stays out of the repo. The two seeded data files
+# (words.json / exchanges.json, migrated from the Muse artifact) are
+# tracked as the initial state; everything else under data/ is runtime.
+data/*
+!data/.gitkeep
+!data/words.json
+!data/exchanges.json
+config.php

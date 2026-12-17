@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Ask Tharoor — in the style of Shashi Tharoor</title>
+<meta name="description" content="Pose any question, or paste plain prose, and receive a disquisition in the erudite manner of Shashi Tharoor. An affectionate parody and tribute.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2a23'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%23c9a227' font-family='Georgia,serif'%3ET%3C/text%3E%3C/svg%3E">
+<style>
+  @font-face{font-family:'Playfair Display';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/playfair-400.woff2') format('woff2')}
+  @font-face{font-family:'Playfair Display';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/playfair-700.woff2') format('woff2')}
+  @font-face{font-family:'Playfair Display';font-style:normal;font-weight:900;font-display:swap;src:url('fonts/playfair-900.woff2') format('woff2')}
+  @font-face{font-family:'Playfair Display';font-style:italic;font-weight:400;font-display:swap;src:url('fonts/playfair-400i.woff2') format('woff2')}
+  @font-face{font-family:'Playfair Display';font-style:italic;font-weight:700;font-display:swap;src:url('fonts/playfair-700i.woff2') format('woff2')}
+  @font-face{font-family:'Newsreader';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/newsreader-400.woff2') format('woff2')}
+  @font-face{font-family:'Newsreader';font-style:italic;font-weight:400;font-display:swap;src:url('fonts/newsreader-400i.woff2') format('woff2')}
+  @font-face{font-family:'Newsreader';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/newsreader-600.woff2') format('woff2')}
+  @font-face{font-family:'Newsreader';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/newsreader-700.woff2') format('woff2')}
+
+  :root{
+    --paper:#ece9e0; --surface:#f8f6ef; --ink:#241f1a; --muted:#6f675c;
+    --line:#ddd5c3; --green:#0e2a23; --green-soft:#143a31; --gold:#c9a227; --gold-dark:#a97f14;
+    --burgundy:#7a2230; --card:#fffdf7;
+    --shadow:0 1px 2px rgba(36,31,26,.07),0 10px 28px rgba(36,31,26,.07);
+    --serif:"Playfair Display",Georgia,serif; --body:"Newsreader",Georgia,serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#171512; --surface:#211e1a; --ink:#ece5d8; --muted:#a89d8c;
+      --line:#3a352d; --green:#123c30; --green-soft:#1a4d3d; --gold:#d4af37; --gold-dark:#c9a227;
+      --burgundy:#c05a6b; --card:#262219;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  .page{max-width:768px;margin:0 auto;padding:44px 20px 64px}
+  .masthead{text-align:center;margin-bottom:28px}
+  .eyebrow{margin:0 0 12px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dark)}
+  h1{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(36px,7.5vw,54px);line-height:1.08}
+  .subtitle{color:var(--muted);margin:14px auto 0;max-width:520px;font-style:italic}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-bottom:22px}
+
+  /* word of the day */
+  .word-plate{background:var(--green);color:#f2ead8;border-radius:16px;box-shadow:var(--shadow);padding:26px 24px;margin-bottom:22px}
+  .word-plate .label{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .word-plate .date{margin:0 0 10px;font-size:14px;color:#cbbf9f;font-style:italic}
+  .word-plate .word{font-family:var(--serif);font-weight:900;font-size:clamp(38px,8vw,54px);line-height:1.05;margin:0 0 6px}
+  .word-plate .pron{margin:0 0 12px;font-size:16px;color:#d8cba6}
+  .word-plate .meaning{margin:0 0 12px;font-size:18px;line-height:1.6}
+  .word-plate blockquote{margin:0 0 16px;padding-left:16px;border-left:3px solid var(--gold);font-style:italic;color:#e6dcc2}
+  .word-plate .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .word-plate .status{font-size:13.5px;color:#b7ab8d;margin:10px 0 0;min-height:1.2em}
+  .btn-light{border:1px solid var(--gold);background:transparent;color:#f2ead8;border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .btn-light:hover{background:rgba(201,162,39,.15)}
+  .btn-light:disabled{opacity:.5;cursor:wait}
+  .word-shut{text-align:center;padding:8px 0}
+  .word-shut p{margin:0 0 14px}
+
+  /* mode tabs + composer */
+  .tabs{display:flex;gap:8px;margin-bottom:6px}
+  .tabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:12px 8px;font-family:var(--serif);font-size:17px;font-weight:700;cursor:pointer;color:var(--muted)}
+  .tabs button.on{background:var(--green);color:#f2ead8;border-color:var(--green)}
+  .tagline{text-align:center;color:var(--muted);font-style:italic;margin:10px 0 16px}
+  textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;
+    font-family:var(--body);font-size:17px;line-height:1.6;background:var(--surface);color:var(--ink);resize:vertical}
+  textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .counter{text-align:right;font-size:13px;color:var(--muted);margin:6px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 13px;
+    font:inherit;font-size:14.5px;cursor:pointer;color:var(--ink)}
+  .chip:hover{border-color:var(--gold-dark);color:var(--gold-dark)}
+  .go{width:100%;margin-top:16px;border:0;border-radius:999px;background:var(--green);color:#f2ead8;
+    font-family:var(--serif);font-weight:700;font-size:18px;padding:14px;cursor:pointer}
+  .go:hover{background:var(--green-soft)}
+  .go:disabled{opacity:.55;cursor:wait}
+  .notice{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(122,34,48,.1);
+    color:var(--burgundy);font-size:16px;text-align:center}
+  .notice.show{display:block}
+  .composing{display:none;margin-top:16px;text-align:center;color:var(--muted);font-style:italic}
+  .composing.show{display:block}
+  .composing .dots::after{content:'…';animation:dots 1.2s steps(4) infinite}
+  @keyframes dots{0%{content:''}25%{content:'·'}50%{content:'··'}75%{content:'…'}}
+  .fineprint{color:var(--muted);font-size:13.5px;text-align:center;margin:14px 0 0}
+
+  /* latest result */
+  .latest{display:none}
+  .latest.show{display:block}
+  .latest .kicker{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dark);margin:0 0 8px}
+  .latest blockquote{margin:0 0 14px;padding-left:16px;border-left:3px solid var(--line);font-style:italic;color:var(--muted)}
+  .latest hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+  .latest .answer p{margin:0 0 14px}
+  .latest .answer p:first-child::first-letter{font-family:var(--serif);font-weight:900;font-size:3.1em;
+    float:left;line-height:.85;padding:4px 8px 0 0;color:var(--burgundy)}
+  .latest .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;
+    font:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:var(--gold-dark)}
+  .btn.primary{background:var(--green);color:#f2ead8;border-color:var(--green)}
+  .btn.primary:hover{background:var(--green-soft)}
+
+  /* archive */
+  .archive-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .archive-head h2{font-family:var(--serif);font-size:26px;margin:0}
+  .clear-link{border:0;background:none;color:var(--burgundy);font:inherit;font-size:14.5px;cursor:pointer;text-decoration:underline}
+  .clear-confirm{display:none;margin-top:12px;padding:12px 14px;border:1px solid var(--burgundy);border-radius:10px;text-align:center}
+  .clear-confirm.show{display:block}
+  .clear-confirm .btn{margin:4px 4px 0}
+  .empty{color:var(--muted);font-style:italic;text-align:center;margin:18px 0 6px}
+  .arch-row{border-top:1px solid var(--line);padding:14px 2px;cursor:pointer}
+  .arch-row:first-of-type{border-top:0}
+  .arch-meta{font-size:13px;color:var(--muted);margin-bottom:4px}
+  .arch-meta .mode{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-dark);font-size:12px}
+  .arch-input{font-style:italic;margin:0 0 4px}
+  .arch-preview{margin:0;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .arch-full{display:none;margin-top:10px}
+  .arch-row.open .arch-full{display:block}
+  .arch-row.open .arch-preview{display:none}
+  .arch-full p{margin:0 0 12px}
+  .arch-row .trash{float:right;border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted);padding:2px 6px}
+  .arch-row .trash:hover{color:var(--burgundy)}
+  footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14.5px;font-style:italic}
+  footer p{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <p class="eyebrow">A parody &amp; tribute — in the style of Shashi Tharoor, not the man himself</p>
+    <h1>Ask, and be answered eruditely.</h1>
+    <p class="subtitle">Questions, and plain prose in need of elevation, answered in the manner of the great parliamentarian of words.</p>
+  </header>
+
+  <section class="word-plate" id="wordPlate" aria-live="polite">
+    <div id="wordBody">
+      <p class="label">Word of the Day</p>
+      <p class="date" id="wordDate">&nbsp;</p>
+      <p class="word" id="wordWord">&nbsp;</p>
+      <p class="pron" id="wordPron">&nbsp;</p>
+      <p class="meaning" id="wordMeaning">Summoning today&rsquo;s word&hellip;</p>
+      <blockquote id="wordExample"></blockquote>
+      <div class="row">
+        <button class="btn-light" id="wordCopy" type="button" disabled>Copy word</button>
+        <button class="btn-light" id="anotherWord" type="button" disabled>Another word</button>
+      </div>
+      <p class="status" id="wordStatus"></p>
+    </div>
+    <div id="wordShut" class="word-shut" style="display:none">
+      <p class="label">Word of the Day</p>
+      <p>The dictionary is momentarily shut. Try summoning today&rsquo;s word again.</p>
+      <button class="btn-light" id="summonWord" type="button">Summon today&rsquo;s word</button>
+      <p class="status" id="wordStatus2"></p>
+    </div>
+  </section>
+
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button type="button" data-mode="ask" class="on">Ask Tharoor</button>
+      <button type="button" data-mode="tharoorify">Tharoorify</button>
+    </div>
+    <p class="tagline" id="tagline">Pose any question, and receive a disquisition in reply.</p>
+    <textarea id="input" rows="3" maxlength="1000" placeholder="e.g. Why does India argue about everything, all at once?"></textarea>
+    <p class="counter" id="counter">0 / 1000</p>
+    <div class="chips" id="chips"></div>
+    <button class="go" id="go" type="button">Ask Tharoor</button>
+    <p class="notice" id="notice"></p>
+    <p class="composing" id="composing"><span id="composingLine">Consulting the lexicon</span><span class="dots"></span></p>
+    <p class="fineprint">Free service — the answer is composed server-side. Up to 20 generations per hour from one address.</p>
+  </div>
+
+  <div class="card latest" id="latest">
+    <p class="kicker" id="latestKicker">You asked:</p>
+    <blockquote id="latestInput"></blockquote>
+    <hr>
+    <div class="answer" id="latestAnswer"></div>
+    <div class="actions">
+      <button class="btn" id="latestCopy" type="button">Copy answer</button>
+      <button class="btn primary" id="latestAgain" type="button">Ask another</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="archive-head">
+      <h2>From the archive</h2>
+      <button class="clear-link" id="clearBtn" type="button">Clear history</button>
+    </div>
+    <div class="clear-confirm" id="clearConfirm">
+      <p style="margin:0 0 6px">Burn the whole archive?</p>
+      <button class="btn" id="clearYes" type="button">Yes, clear it</button>
+      <button class="btn" id="clearNo" type="button">Keep it</button>
+    </div>
+    <div id="archive"></div>
+    <p class="empty" id="archiveEmpty" style="display:none">No exchanges yet — ask something, or tharoorify a sentence, and it will be kept here.</p>
+  </div>
+
+  <footer>
+    <p>An affectionate parody, composed by an AI in the manner of Shashi Tharoor — no answer here is his, and none should be quoted as such.</p>
+    <p>A fresh word arrives daily.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var API='tharoor.php';
+  var mode='ask', busy=false, currentWord=null, latestOutput='';
+  var COMPOSING=['Consulting the lexicon','Marshalling the allusions','Balancing the clauses','Sharpening the wit','Summoning a sesquipedalian flourish'];
+  var ASK_EXAMPLES=[
+    'Why is the monsoon so important to India?',
+    'Should voting be compulsory in a democracy?',
+    'What makes a great speech?',
+    'Is cricket a religion in India?'
+  ];
+  var TH_EXAMPLES=[
+    'Sorry, I will be late for the meeting because of traffic.',
+    'The food was very good and everyone liked it a lot.',
+    'We need to fix this problem soon or it will get worse.'
+  ];
+  var MAX={ask:1000, tharoorify:4000};
+  var TAGLINE={
+    ask:'Pose any question, and receive a disquisition in reply.',
+    tharoorify:'Paste plain prose, and watch it ascend into erudition.'
+  };
+  var PLACEHOLDER={
+    ask:'e.g. Why does India argue about everything, all at once?',
+    tharoorify:'e.g. The meeting went well and we finished early.'
+  };
+  var SUBMIT={ask:'Ask Tharoor', tharoorify:'Tharoorify it'};
+  var EMPTY_ERR={
+    ask:'Ask something first — even Tharoor needs a question.',
+    tharoorify:'Paste some plain text first.'
+  };
+
+  var input=document.getElementById('input'), counter=document.getElementById('counter'),
+      go=document.getElementById('go'), notice=document.getElementById('notice'),
+      composing=document.getElementById('composing'), composingLine=document.getElementById('composingLine'),
+      latest=document.getElementById('latest'), archiveEl=document.getElementById('archive'),
+      archiveEmpty=document.getElementById('archiveEmpty');
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function showNotice(msg){
+    notice.textContent=msg; notice.classList.add('show');
+  }
+  function hideNotice(){ notice.classList.remove('show'); notice.textContent=''; }
+  function paragraphs(text){
+    return esc(text).split(/\n\s*\n/).map(function(p){
+      return '<p>'+p.replace(/\n/g,'<br>')+'</p>';
+    }).join('');
+  }
+  function api(action, body){
+    var opts={method: body ? 'POST' : 'GET', headers:{'Content-Type':'application/json'}};
+    if(body) opts.body=JSON.stringify(body);
+    return fetch(API+'?action='+action, opts).then(function(r){ return r.json(); }).then(function(d){
+      if(d.error) throw new Error(d.error);
+      return d;
+    });
+  }
+  function copyText(text, btn, doneLabel){
+    function done(ok){
+      var old=btn.textContent;
+      btn.textContent = ok ? '✓ Copied' : 'Copy failed';
+      setTimeout(function(){ btn.textContent=old; }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){done(true)}, function(){done(false)});
+    } else {
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(true); }catch(e){ done(false); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------- word of the day ---------------- */
+  function renderWord(w, dateDisplay){
+    currentWord=w;
+    document.getElementById('wordBody').style.display='block';
+    document.getElementById('wordShut').style.display='none';
+    document.getElementById('wordDate').textContent=dateDisplay||'';
+    document.getElementById('wordWord').textContent=w.word;
+    document.getElementById('wordPron').textContent='/'+w.pronunciation+'/ · '+w.partOfSpeech;
+    document.getElementById('wordMeaning').textContent=w.meaning;
+    document.getElementById('wordExample').textContent='\u201C'+w.example+'\u201D';
+    document.getElementById('wordCopy').disabled=false;
+    document.getElementById('anotherWord').disabled=false;
+  }
+  function showShut(){
+    document.getElementById('wordBody').style.display='none';
+    document.getElementById('wordShut').style.display='block';
+  }
+  function setWordStatus(msg, el){
+    (el||document.getElementById('wordStatus')).textContent=msg||'';
+  }
+  document.getElementById('wordCopy').addEventListener('click', function(){
+    if(!currentWord) return;
+    copyText(currentWord.word+' (/'+currentWord.pronunciation+'/, '+currentWord.partOfSpeech+') — '+currentWord.meaning+'\n"'+currentWord.example+'"', this);
+  });
+  function anotherWord(){
+    var btn=document.getElementById('anotherWord');
+    btn.disabled=true; setWordStatus('Summoning another word…');
+    api('refreshWordOfDay',{force:true}).then(function(d){
+      renderWord(d.word, d.word && d.word.dateKey ? new Date(d.word.dateKey+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) : '');
+      setWordStatus('A fresh word, hot off the press.');
+    }).catch(function(e){
+      setWordStatus(e.message||'The dictionary would not open. Try again in a moment.');
+    }).finally(function(){ btn.disabled=false; });
+  }
+  document.getElementById('anotherWord').addEventListener('click', anotherWord);
+  document.getElementById('summonWord').addEventListener('click', function(){
+    var btn=this; btn.disabled=true;
+    setWordStatus('Summoning today’s word…', document.getElementById('wordStatus2'));
+    api('refreshWordOfDay',{}).then(function(d){
+      if(d.word){
+        renderWord(d.word, d.word.dateKey ? new Date(d.word.dateKey+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) : '');
+      } else { setWordStatus('Still shut. Try again in a moment.', document.getElementById('wordStatus2')); }
+    }).catch(function(e){
+      setWordStatus(e.message||'Still shut. Try again in a moment.', document.getElementById('wordStatus2'));
+    }).finally(function(){ btn.disabled=false; });
+  });
+
+  /* ---------------- archive ---------------- */
+  function shortDate(iso){
+    var d=new Date(iso);
+    return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  }
+  function renderArchive(rows){
+    archiveEl.innerHTML='';
+    archiveEmpty.style.display = rows.length ? 'none' : 'block';
+    document.getElementById('clearBtn').style.display = rows.length ? '' : 'none';
+    rows.forEach(function(row){
+      var div=document.createElement('div');
+      div.className='arch-row'; div.dataset.id=row.id;
+      var meta=document.createElement('div'); meta.className='arch-meta';
+      var modeSpan=document.createElement('span'); modeSpan.className='mode';
+      modeSpan.textContent = row.mode==='ask' ? 'Asked' : 'Tharoorified';
+      meta.appendChild(modeSpan);
+      meta.appendChild(document.createTextNode(' · '+shortDate(row.createdAt)));
+      var trash=document.createElement('button');
+      trash.className='trash'; trash.type='button'; trash.title='Delete this exchange'; trash.textContent='🗑';
+      trash.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        api('deleteExchange',{id:row.id}).then(function(){ loadState(); }).catch(function(e){ showNotice(e.message); });
+      });
+      meta.appendChild(trash);
+      var q=document.createElement('p'); q.className='arch-input';
+      q.textContent='\u201C'+row.input+'\u201D';
+      var prev=document.createElement('p'); prev.className='arch-preview'; prev.textContent=row.output;
+      var full=document.createElement('div'); full.className='arch-full';
+      full.innerHTML=paragraphs(row.output);
+      var copyBtn=document.createElement('button');
+      copyBtn.className='btn'; copyBtn.type='button'; copyBtn.textContent='Copy';
+      copyBtn.addEventListener('click', function(ev){
+        ev.stopPropagation(); copyText(row.output, copyBtn);
+      });
+      full.appendChild(copyBtn);
+      div.appendChild(meta); div.appendChild(q); div.appendChild(prev); div.appendChild(full);
+      div.addEventListener('click', function(){ div.classList.toggle('open'); });
+      archiveEl.appendChild(div);
+    });
+  }
+
+  /* ---------------- modes ---------------- */
+  function renderChips(){
+    var chips=document.getElementById('chips');
+    chips.innerHTML='';
+    (mode==='ask' ? ASK_EXAMPLES : TH_EXAMPLES).forEach(function(ex){
+      var b=document.createElement('button');
+      b.type='button'; b.className='chip'; b.textContent=ex;
+      b.addEventListener('click', function(){
+        input.value=ex; updateCounter(); input.focus();
+      });
+      chips.appendChild(b);
+    });
+  }
+  function updateCounter(){
+    counter.textContent=input.value.length+' / '+MAX[mode];
+  }
+  function setMode(m){
+    mode=m;
+    document.querySelectorAll('#tabs button').forEach(function(b){
+      b.classList.toggle('on', b.dataset.mode===m);
+    });
+    document.getElementById('tagline').textContent=TAGLINE[m];
+    input.placeholder=PLACEHOLDER[m];
+    input.maxLength=MAX[m];
+    input.rows = m==='ask' ? 3 : 6;
+    go.textContent=SUBMIT[m];
+    document.getElementById('latestAgain').textContent = m==='ask' ? 'Ask another' : 'Tharoorify it further';
+    input.value=''; updateCounter(); hideNotice();
+    latest.classList.remove('show'); latestOutput='';
+    renderChips();
+  }
+  document.getElementById('tabs').addEventListener('click', function(e){
+    if(e.target.tagName!=='BUTTON') return;
+    setMode(e.target.dataset.mode);
+  });
+  input.addEventListener('input', updateCounter);
+
+  /* ---------------- submit ---------------- */
+  var composeTimer=null, composeIdx=0;
+  function startComposing(){
+    composeIdx=0;
+    composingLine.textContent=COMPOSING[0];
+    composing.classList.add('show');
+    composeTimer=setInterval(function(){
+      composeIdx=(composeIdx+1)%COMPOSING.length;
+      composingLine.textContent=COMPOSING[composeIdx];
+    }, 2200);
+  }
+  function stopComposing(){
+    composing.classList.remove('show');
+    if(composeTimer){ clearInterval(composeTimer); composeTimer=null; }
+  }
+  function showLatest(inp, out){
+    latestOutput=out;
+    document.getElementById('latestKicker').textContent = mode==='ask' ? 'You asked:' : 'You wrote:';
+    document.getElementById('latestInput').textContent='\u201C'+inp+'\u201D';
+    document.getElementById('latestAnswer').innerHTML=paragraphs(out);
+    latest.classList.add('show');
+    latest.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+  go.addEventListener('click', function(){
+    var text=input.value.trim();
+    if(!text){ showNotice(EMPTY_ERR[mode]); return; }
+    if(busy) return;
+    busy=true; hideNotice(); latest.classList.remove('show');
+    go.disabled=true; startComposing();
+    var action = mode==='ask' ? 'askQuestion' : 'tharoorify';
+    api(action, {input:text}).then(function(d){
+      showLatest(text, d.output);
+      loadState(true); // archive refresh (keeps the word plate untouched)
+    }).catch(function(e){
+      showNotice(e.message||'Something went wrong — please try again.');
+    }).finally(function(){
+      busy=false; go.disabled=false; stopComposing();
+    });
+  });
+  document.getElementById('latestCopy').addEventListener('click', function(){
+    if(latestOutput) copyText(latestOutput, this);
+  });
+  document.getElementById('latestAgain').addEventListener('click', function(){
+    if(mode==='tharoorify' && latestOutput){
+      input.value=latestOutput; updateCounter(); // tharoorify it further
+    } else {
+      input.value=''; updateCounter();
+    }
+    latest.classList.remove('show'); latestOutput='';
+    input.focus();
+  });
+
+  /* ---------------- clear history ---------------- */
+  var clearBtn=document.getElementById('clearBtn'), clearConfirm=document.getElementById('clearConfirm');
+  clearBtn.addEventListener('click', function(){ clearConfirm.classList.add('show'); });
+  document.getElementById('clearNo').addEventListener('click', function(){ clearConfirm.classList.remove('show'); });
+  document.getElementById('clearYes').addEventListener('click', function(){
+    api('clearHistory',{}).then(function(){
+      clearConfirm.classList.remove('show');
+      renderArchive([]);
+    }).catch(function(e){ showNotice(e.message); });
+  });
+
+  /* ---------------- boot ---------------- */
+  function loadState(archiveOnly){
+    return api('getState').then(function(d){
+      if(!archiveOnly){
+        if(d.word){
+          renderWord(d.word, d.wordDateDisplay);
+          if(!d.word.isToday){
+            // Stale word: try a quiet refresh; on failure keep yesterday's.
+            api('refreshWordOfDay',{}).then(function(r){
+              if(r.word) renderWord(r.word, r.word.dateKey ? new Date(r.word.dateKey+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) : '');
+            }).catch(function(){ /* keep yesterday's word */ });
+          }
+        } else {
+          showShut();
+        }
+      }
+      renderArchive(d.history||[]);
+    }).catch(function(e){
+      if(!archiveOnly){ showShut(); }
+      showNotice(e.message||'Could not load the page state. Please reload.');
+    });
+  }
+  setMode('ask');
+  loadState();
+})();
+</script>
+</body>
+</html>
