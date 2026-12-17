@@ -322,6 +322,29 @@ function ask_model($model, $key, $messages, $max_tokens, $timeout)
     return array($text, null, $code);
 }
 
+// Free models often return {"answer": "..."} with a literal newline (or
+// another unescaped control character) inside the string, which makes
+// json_decode fail even though the text is complete. Extract the string
+// value tolerantly: capture everything between the key's opening quote
+// and the final closing quote, escape literal control characters, and
+// decode that as a JSON string. Falls back to the captured middle as
+// plain text when the value itself has an unescaped quote. Returns null
+// when the text is not a {"key": "..."} object at all.
+function extract_json_string_value($text, $key)
+{
+    $text = trim($text);
+    if (!preg_match('/"' . preg_quote($key, '/') . '"\s*:\s*"(.*)"\s*}?\s*$/s', $text, $m)) {
+        return null;
+    }
+    $raw = $m[1];
+    $escaped = str_replace(array("\n", "\r", "\t"), array("\\n", "\\r", "\\t"), $raw);
+    $decoded = json_decode('"' . $escaped . '"', true);
+    if (is_string($decoded) && trim($decoded) !== '') {
+        return $decoded;
+    }
+    return trim($raw) !== '' ? $raw : null;
+}
+
 // Try the model chain, up to MAX_ATTEMPTS attempts, one model per
 // attempt. Returns array($parsed_or_text, $error). When $json_key is
 // given, the answer must parse as JSON with that key; otherwise the
@@ -347,8 +370,14 @@ function generate_with_chain($key, $messages, $max_tokens, $timeout, $json_key =
                 return array($parsed, null);
             }
             // Structured parse failed but the text is real: for free-text
-            // answers fall back to the raw text; for the word, retry.
+            // answers unwrap the {"key": "..."} value tolerantly (free
+            // models often emit a literal newline inside the string);
+            // only when that fails too do we fall back to the raw text.
             if ($json_key === 'answer' || $json_key === 'rewritten') {
+                $unwrapped = extract_json_string_value(strip_fences($text), $json_key);
+                if ($unwrapped !== null && trim($unwrapped) !== '') {
+                    return array(array($json_key => $unwrapped), null);
+                }
                 return array(array($json_key => $text), null);
             }
             log_error('generate', "model=$model JSON parse failed for $json_key");
