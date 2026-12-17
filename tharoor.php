@@ -2,15 +2,17 @@
 /**
  * Ask Tharoor — box version (tharoor.socialnews.xyz).
  *
- * Single-page app: ask a question or paste plain prose, get an answer
- * back in the erudite voice of Shashi Tharoor (affectionate parody and
- * tribute, not the man himself). Plus a daily word of the day and a
- * shared archive of past exchanges.
+ * Single-page app: ask a question, paste plain prose to dress it up,
+ * or paste lofty prose to get plain English back — all in the erudite
+ * voice of Shashi Tharoor (affectionate parody and tribute, not the man
+ * himself). Plus a daily word of the day and a shared archive of past
+ * exchanges.
  *
  * POST/GET ?action=... -> JSON. Actions:
  *   getState        (GET)  current word + newest 30 exchanges
  *   askQuestion     (POST) {input} -> {output, exchange}
  *   tharoorify      (POST) {input} -> {output, exchange}
+ *   simplify        (POST) {input} -> {output, exchange}
  *   refreshWordOfDay(POST|GET) {force?} -> {word} (daily cron hits this)
  *   deleteExchange  (POST) {id}
  *   clearHistory    (POST)
@@ -57,6 +59,11 @@ define('VOICE', "You write in the voice of Shashi Tharoor — the Indian parliam
     . "Hallmarks: long rolling balanced sentences; rich Latinate and Greek vocabulary used with precision; classical, literary and historical allusions; dry wit; polite-but-pointed argument as if addressing a debating chamber.\n"
     . "Restraint: keep it readable and grounded — at most one or two genuinely uncommon words per paragraph; never caricature; never sacrifice clarity or accuracy for ornament. Use Indian English spelling (favour, organisation, programme).\n"
     . "Never claim to be Tharoor, never invent personal anecdotes, and never fabricate specific current facts, dates, figures or quotations; for very recent events, answer from enduring principles and say plainly that the latest particulars may have moved on.");
+
+// The reverse of VOICE: strip the ornament away, keep every fact.
+define('PLAIN', "You rewrite dense, ornate English into plain, clear, everyday English — the reverse of dressing prose up.\n"
+    . "Use short sentences and ordinary words a schoolchild would know; keep every fact, name, number and shade of meaning exactly as written; never add new claims and never drop information.\n"
+    . "If the text is an instruction or a question, keep it an instruction or a question. Use plain Indian English spelling. Never claim to be Tharoor.");
 
 set_time_limit(150);
 date_default_timezone_set('America/New_York');
@@ -373,7 +380,7 @@ function generate_with_chain($key, $messages, $max_tokens, $timeout, $json_key =
             // answers unwrap the {"key": "..."} value tolerantly (free
             // models often emit a literal newline inside the string);
             // only when that fails too do we fall back to the raw text.
-            if ($json_key === 'answer' || $json_key === 'rewritten') {
+            if ($json_key === 'answer' || $json_key === 'rewritten' || $json_key === 'plain') {
                 $unwrapped = extract_json_string_value(strip_fences($text), $json_key);
                 if ($unwrapped !== null && trim($unwrapped) !== '') {
                     return array(array($json_key => $unwrapped), null);
@@ -636,14 +643,17 @@ if ($action === 'refreshWordOfDay') {
     exit;
 }
 
-if ($action === 'askQuestion' || $action === 'tharoorify') {
+if ($action === 'askQuestion' || $action === 'tharoorify' || $action === 'simplify') {
     $is_ask = ($action === 'askQuestion');
+    $is_simplify = ($action === 'simplify');
     $max_chars = $is_ask ? 1000 : 4000;
     $text = isset($input['input']) ? trim((string) $input['input']) : '';
     if ($text === '') {
         fail(400, $is_ask
             ? 'Ask something first — even Tharoor needs a question.'
-            : 'Paste some plain text first.');
+            : ($is_simplify
+                ? 'Paste some lofty text first.'
+                : 'Paste some plain text first.'));
     }
     if (mb_strlen($text) > $max_chars) {
         fail(400, 'That is too long — please keep it under ' . $max_chars . ' characters.');
@@ -662,6 +672,15 @@ if ($action === 'askQuestion' || $action === 'tharoorify') {
             . "Plain paragraphs only: no headings, bullet lists, or markdown.\n"
             . "Return ONLY a JSON object: {\"answer\": \"...\"}.";
         $json_key = 'answer';
+        $system = VOICE;
+    } elseif ($is_simplify) {
+        $user_prompt = "Rewrite the following text in plain, simple English. Use short sentences and everyday words; keep the meaning, facts, names, numbers and intent exactly — do not add new claims, do not drop information, and do not turn a short note into an essay: the result should be recognisably the same message, stripped of ornament. "
+            . "If the text is an instruction or a question, rewrite it as that same instruction or question, not as an answer. "
+            . "Plain paragraphs only: no headings, bullet lists, markdown, no preamble.\n\n"
+            . "Text to rewrite: \"\"\"$text\"\"\"\n\n"
+            . "Return ONLY a JSON object: {\"plain\": \"...\"}.";
+        $json_key = 'plain';
+        $system = PLAIN;
     } else {
         $user_prompt = "Rewrite the following text in Tharoor's voice. Preserve its meaning, facts, names, numbers and intent exactly — elevate diction, lengthen and balance sentences, add dry wit and occasional allusion, but do not add new claims, do not drop information, and do not turn a short note into an essay: the result should be recognisably the same message, splendidly dressed. "
             . "If the text is an instruction or a question, rewrite it as that same instruction or question, not as an answer. "
@@ -669,9 +688,10 @@ if ($action === 'askQuestion' || $action === 'tharoorify') {
             . "Text to rewrite: \"\"\"$text\"\"\"\n\n"
             . "Return ONLY a JSON object: {\"rewritten\": \"...\"}.";
         $json_key = 'rewritten';
+        $system = VOICE;
     }
     $messages = array(
-        array('role' => 'system', 'content' => VOICE),
+        array('role' => 'system', 'content' => $system),
         array('role' => 'user', 'content' => $user_prompt),
     );
     list($parsed, $err) = generate_with_chain($key, $messages, 2000, ANSWER_TIMEOUT, $json_key);
@@ -683,7 +703,7 @@ if ($action === 'askQuestion' || $action === 'tharoorify') {
     if ($output === '') {
         fail(502, 'The muse was uncharacteristically speechless (failed after 3 attempts). Please try again.');
     }
-    $row = store_exchange($is_ask ? 'ask' : 'tharoorify', $text, $output);
+    $row = store_exchange($is_ask ? 'ask' : ($is_simplify ? 'simplify' : 'tharoorify'), $text, $output);
     if ($row === null) {
         log_error($action, 'exchange save failed — data directory not writable');
         fail(500, 'The answer was generated but could not be saved — the server data directory is not writable.');

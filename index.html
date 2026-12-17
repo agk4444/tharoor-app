@@ -145,6 +145,7 @@
     <div class="tabs" id="tabs">
       <button type="button" data-mode="ask" class="on">Ask Tharoor</button>
       <button type="button" data-mode="tharoorify">Tharoorify</button>
+      <button type="button" data-mode="simplify">Plain English</button>
       <button type="button" data-mode="word">Word of the Day</button>
     </div>
     <div id="composerPanel">
@@ -228,19 +229,31 @@
     'The food was very good and everyone liked it a lot.',
     'We need to fix this problem soon or it will get worse.'
   ];
-  var MAX={ask:1000, tharoorify:4000};
+  var SIMPLIFY_EXAMPLES=[
+    'The committee’s decision was, to put it charitably, an exercise in pusillanimous equivocation.',
+    'We find ourselves at an inflection point where the concatenation of circumstances demands decisive action.',
+    'His peroration, replete with classical allusions, left the audience in a state of rapt admiration.'
+  ];
+  var EXAMPLES={ask:ASK_EXAMPLES, tharoorify:TH_EXAMPLES, simplify:SIMPLIFY_EXAMPLES};
+  var ACTION={ask:'askQuestion', tharoorify:'tharoorify', simplify:'simplify'};
+  var LATEST_AGAIN={ask:'Ask another', tharoorify:'Tharoorify it further', simplify:'Simplify it further'};
+  var MODE_LABEL={ask:'Asked', tharoorify:'Tharoorified', simplify:'Simplified'};
+  var MAX={ask:1000, tharoorify:4000, simplify:4000};
   var TAGLINE={
     ask:'Pose any question, and receive a disquisition in reply.',
-    tharoorify:'Paste plain prose, and watch it ascend into erudition.'
+    tharoorify:'Paste plain prose, and watch it ascend into erudition.',
+    simplify:'Paste the lofty prose, and receive it back in plain, everyday English.'
   };
   var PLACEHOLDER={
     ask:'e.g. Why does India argue about everything, all at once?',
-    tharoorify:'e.g. The meeting went well and we finished early.'
+    tharoorify:'e.g. The meeting went well and we finished early.',
+    simplify:'e.g. The concatenation of circumstances demands decisive action.'
   };
-  var SUBMIT={ask:'Ask Tharoor', tharoorify:'Tharoorify it'};
+  var SUBMIT={ask:'Ask Tharoor', tharoorify:'Tharoorify it', simplify:'Make it plain'};
   var EMPTY_ERR={
     ask:'Ask something first — even Tharoor needs a question.',
-    tharoorify:'Paste some plain text first.'
+    tharoorify:'Paste some plain text first.',
+    simplify:'Paste some lofty text first.'
   };
 
   var input=document.getElementById('input'), counter=document.getElementById('counter'),
@@ -354,7 +367,7 @@
       div.className='arch-row'; div.dataset.id=row.id;
       var meta=document.createElement('div'); meta.className='arch-meta';
       var modeSpan=document.createElement('span'); modeSpan.className='mode';
-      modeSpan.textContent = row.mode==='ask' ? 'Asked' : 'Tharoorified';
+      modeSpan.textContent = MODE_LABEL[row.mode] || row.mode;
       meta.appendChild(modeSpan);
       meta.appendChild(document.createTextNode(' · '+shortDate(row.createdAt)));
       var trash=document.createElement('button');
@@ -385,7 +398,7 @@
   function renderChips(){
     var chips=document.getElementById('chips');
     chips.innerHTML='';
-    (mode==='ask' ? ASK_EXAMPLES : TH_EXAMPLES).forEach(function(ex){
+    (EXAMPLES[mode]||[]).forEach(function(ex){
       var b=document.createElement('button');
       b.type='button'; b.className='chip'; b.textContent=ex;
       b.addEventListener('click', function(){
@@ -412,7 +425,7 @@
     input.maxLength=MAX[m];
     input.rows = m==='ask' ? 3 : 6;
     go.textContent=SUBMIT[m];
-    document.getElementById('latestAgain').textContent = m==='ask' ? 'Ask another' : 'Tharoorify it further';
+    document.getElementById('latestAgain').textContent = LATEST_AGAIN[m];
     input.value=''; updateCounter(); hideNotice();
     renderChips();
   }
@@ -451,7 +464,7 @@
     if(busy) return;
     busy=true; hideNotice(); latest.classList.remove('show');
     go.disabled=true; startComposing();
-    var action = mode==='ask' ? 'askQuestion' : 'tharoorify';
+    var action = ACTION[mode];
     api(action, {input:text}).then(function(d){
       showLatest(text, d.output);
       loadState(true); // archive refresh (keeps the word plate untouched)
@@ -465,8 +478,8 @@
     if(latestOutput) copyText(latestOutput, this);
   });
   document.getElementById('latestAgain').addEventListener('click', function(){
-    if(mode==='tharoorify' && latestOutput){
-      input.value=latestOutput; updateCounter(); // tharoorify it further
+    if((mode==='tharoorify'||mode==='simplify') && latestOutput){
+      input.value=latestOutput; updateCounter(); // tharoorify / simplify it further
     } else {
       input.value=''; updateCounter();
     }
