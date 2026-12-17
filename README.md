@@ -15,7 +15,7 @@ the live word and the three exchanges were migrated from the artifact
 ## Files
 
 - `index.html` — the page (word plate, Ask / Tharoorify tabs, archive)
-- `tharoor.php` — backend: the six actions, OpenRouter chain, word store
+- `tharoor.php` — backend: the seven actions, OpenRouter chain, word store
 - `fonts/` — Playfair Display + Newsreader woff2, self-hosted (no Google
   Fonts at runtime)
 - `data/` — `words.json` (one word per day, `date_key` UNIQUE) and
@@ -29,6 +29,7 @@ the live word and the three exchanges were migrated from the artifact
 | `getState` | GET | — | current word + newest 30 exchanges |
 | `askQuestion` | POST | `{"input": "..."}` | max 1000 chars |
 | `tharoorify` | POST | `{"input": "..."}` | max 4000 chars |
+| `simplify` | POST | `{"input": "..."}` | max 4000 chars, lofty prose → plain English |
 | `refreshWordOfDay` | GET/POST | `{"force": true}` optional | no-op if today's word exists; `force` replaces it in place |
 | `deleteExchange` | POST | `{"id": 12}` | removes one archive row |
 | `clearHistory` | POST | — | empties the archive |
